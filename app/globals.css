@@ -1,0 +1,141 @@
+:root {
+  /* Calm, warm, trustworthy — deliberately not a cold clinical-SaaS blue.
+     This app is for people who are often dismissed; the visual tone
+     should feel attentive and steady, not sterile. */
+  --color-bg: #FAF6F1;
+  --color-surface: #FFFFFF;
+  --color-ink: #2B2622;
+  --color-ink-soft: #6B6258;
+  --color-sage: #7A8B73;
+  --color-sage-dark: #5C6B56;
+  --color-clay: #C77B58;
+  --color-border: #E8E0D6;
+  --color-flare: #C77B58;
+  --color-flare-bg: #F7E9E1;
+
+  --font-display: 'Lora', Georgia, serif;
+  --font-body: 'Inter', -apple-system, sans-serif;
+
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  margin: 0;
+}
+
+a {
+  color: var(--color-sage-dark);
+}
+
+button {
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+
+button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--color-sage-dark);
+  outline-offset: 2px;
+}
+
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.btn-primary {
+  background: var(--color-sage-dark);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 500;
+  transition: opacity 0.15s ease;
+}
+
+.btn-primary:hover {
+  opacity: 0.88;
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--color-sage-dark);
+  border: 1px solid var(--color-sage-dark);
+  border-radius: var(--radius);
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.input-field {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: 15px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.input-field:focus {
+  border-color: var(--color-sage-dark);
+  outline: none;
+}
+
+textarea.input-field {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.text-soft {
+  color: var(--color-ink-soft);
+  font-size: 14px;
+}
+
+.pattern-pill {
+  display: inline-block;
+  background: var(--color-flare-bg);
+  color: var(--color-clay);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-right: 8px;
+  margin-bottom: 8px;
+}
+
+.error-text {
+  color: #B33A3A;
+  font-size: 14px;
+  margin-top: 8px;
+}
