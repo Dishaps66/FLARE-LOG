@@ -1,89 +1,110 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { supabase } from '../../lib/supabaseClient';
 
 export default function SignupPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const router = useRouter();
 
-  async function handleSubmit(e) {
+  async function handleSignup(e) {
     e.preventDefault();
     setError('');
+    setMessage('');
     setLoading(true);
 
-    const { error: signupError } = await supabase.auth.signUp({ email, password });
+    const redirectUrl =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}/dashboard`
+        : 'https://flare-log.vercel.app/dashboard';
+
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: redirectUrl,
+      },
+    });
 
     setLoading(false);
 
-    if (signupError) {
-      setError(signupError.message);
+    if (error) {
+      setError(error.message);
       return;
     }
 
-    // If email confirmation is OFF in Supabase settings (recommended for a hackathon demo),
-    // the user gets a session immediately and we can go straight to the dashboard.
-    const { data } = await supabase.auth.getSession();
-    if (data?.session) {
-      router.push('/dashboard');
-    } else {
-      setSuccess(true);
+    setMessage('Account created. Please check your email to confirm login.');
+  }
+
+  async function handleGoogleSignup() {
+    setError('');
+
+    const redirectUrl =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}/dashboard`
+        : 'https://flare-log.vercel.app/dashboard';
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: redirectUrl,
+      },
+    });
+
+    if (error) {
+      setError(error.message);
     }
   }
 
   return (
-    <div className="container" style={{ maxWidth: 420, paddingTop: 80 }}>
-      <h1 style={{ fontSize: 28, marginBottom: 8 }}>Flare Log</h1>
-      <p className="text-soft" style={{ marginBottom: 28 }}>
-        Create an account to start tracking.
-      </p>
+    <div className="container">
+      <h1>Create account</h1>
+      <p className="text-soft">Start tracking symptoms and discovering patterns.</p>
 
-      {success ? (
-        <div className="card">
-          <p>Check your email to confirm your account, then log in.</p>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="card">
-          <div style={{ marginBottom: 16 }}>
-            <label className="text-soft" htmlFor="email">Email</label>
-            <input
-              id="email"
-              type="email"
-              required
-              className="input-field"
-              style={{ marginTop: 6 }}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-          <div style={{ marginBottom: 20 }}>
-            <label className="text-soft" htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              required
-              minLength={6}
-              className="input-field"
-              style={{ marginTop: 6 }}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
+      <div className="card">
+        <form onSubmit={handleSignup}>
+          <label>Email</label>
+          <input
+            className="input-field"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+
+          <label>Password</label>
+          <input
+            className="input-field"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+
           {error && <p className="error-text">{error}</p>}
-          <button type="submit" className="btn-primary" disabled={loading} style={{ width: '100%' }}>
-            {loading ? 'Creating account…' : 'Create account'}
+          {message && <p className="text-soft">{message}</p>}
+
+          <button className="btn-primary" type="submit" disabled={loading}>
+            {loading ? 'Creating account...' : 'Create account'}
           </button>
         </form>
-      )}
 
-      <p className="text-soft">
-        Already have an account? <a href="/login">Log in</a>
-      </p>
+        <button
+          className="btn-secondary"
+          style={{ marginTop: 12, width: '100%' }}
+          onClick={handleGoogleSignup}
+        >
+          Continue with Google
+        </button>
+
+        <p className="text-soft" style={{ marginTop: 16 }}>
+          Already have an account? <Link href="/login">Login</Link>
+        </p>
+      </div>
     </div>
   );
 }

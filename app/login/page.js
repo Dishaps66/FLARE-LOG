@@ -2,115 +2,100 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { supabase } from '../../lib/supabaseClient';
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
 
-  async function handleSubmit(e) {
+  async function handleEmailLogin(e) {
     e.preventDefault();
     setError('');
     setLoading(true);
 
-    const { error: loginError } = await supabase.auth.signInWithPassword({
+    const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
 
     setLoading(false);
 
-    if (loginError) {
-      setError(loginError.message);
+    if (error) {
+      setError(error.message);
       return;
     }
 
     router.push('/dashboard');
   }
 
-  async function handleGoogleSignIn() {
+  async function handleGoogleLogin() {
     setError('');
 
-    const { error: googleError } = await supabase.auth.signInWithOAuth({
+    const redirectUrl =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}/dashboard`
+        : 'https://flare-log.vercel.app/dashboard';
+
+    const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/dashboard`,
+        redirectTo: redirectUrl,
       },
     });
 
-    if (googleError) {
-      setError(googleError.message);
+    if (error) {
+      setError(error.message);
     }
   }
 
   return (
-    <div className="container" style={{ maxWidth: 420, paddingTop: 80 }}>
-      <h1 style={{ fontSize: 28, marginBottom: 8 }}>Flare Log</h1>
+    <div className="container">
+      <h1>Welcome back</h1>
+      <p className="text-soft">Login to continue tracking your health patterns.</p>
 
-      <p className="text-soft" style={{ marginBottom: 28 }}>
-        Welcome back.
-      </p>
-
-      <form onSubmit={handleSubmit} className="card">
-        <div style={{ marginBottom: 16 }}>
-          <label className="text-soft" htmlFor="email">
-            Email
-          </label>
-
+      <div className="card">
+        <form onSubmit={handleEmailLogin}>
+          <label>Email</label>
           <input
-            id="email"
-            type="email"
-            required
             className="input-field"
-            style={{ marginTop: 6 }}
+            type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-          />
-        </div>
-
-        <div style={{ marginBottom: 20 }}>
-          <label className="text-soft" htmlFor="password">
-            Password
-          </label>
-
-          <input
-            id="password"
-            type="password"
             required
+          />
+
+          <label>Password</label>
+          <input
             className="input-field"
-            style={{ marginTop: 6 }}
+            type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            required
           />
-        </div>
 
-        {error && <p className="error-text">{error}</p>}
+          {error && <p className="error-text">{error}</p>}
 
-        <button
-          type="submit"
-          className="btn-primary"
-          disabled={loading}
-          style={{ width: '100%' }}
-        >
-          {loading ? 'Logging in…' : 'Log in'}
-        </button>
+          <button className="btn-primary" type="submit" disabled={loading}>
+            {loading ? 'Logging in...' : 'Login'}
+          </button>
+        </form>
 
         <button
-          type="button"
           className="btn-secondary"
-          onClick={handleGoogleSignIn}
-          style={{ width: '100%', marginTop: 12 }}
+          style={{ marginTop: 12, width: '100%' }}
+          onClick={handleGoogleLogin}
         >
           Continue with Google
         </button>
-      </form>
 
-      <p className="text-soft">
-        Don't have an account? <a href="/signup">Sign up</a>
-      </p>
+        <p className="text-soft" style={{ marginTop: 16 }}>
+          New user? <Link href="/signup">Create account</Link>
+        </p>
+      </div>
     </div>
   );
 }
